@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Todo App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.23.0/sweetalert2.min.css">
+    <style>
+        * {
+            font-family: "Poppins", sans-serif;
+        }
+
+        body {
+            width: 25%;
+            margin: auto;
+        }
+
+        .container {
+            padding: 50px;
+            background: rgb(171, 206, 91);
+            width: 100%;
+            border-radius: 10px;
+        }
+
+        li {
+            margin: 10px 0;
+        }
+
+        .done {
+            text-decoration: line-through;
+            color: rgb(104, 170, 80);
+        }
+
+        button {
+            margin-left: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="wrapper">
+            <input type="text" id="todoInput" placeholder="Todo">
+            <button id="addBtn">Add</button>
+            <ul id="todoList"></ul>
+        </div>
+    </div>
+</body>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.23.0/sweetalert2.min.js"
+    integrity="sha512-pnPZhx5S+z5FSVwy62gcyG2Mun8h6R+PG01MidzU+NGF06/ytcm2r6+AaWMBXAnDHsdHWtsxS0dH8FBKA84FlQ=="
+    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+    let input = document.getElementById("todoInput");
+    let addBtn = document.getElementById("addBtn");
+    let list = document.getElementById("todoList");
+    let isEdit = false;
+    let editLi = null;
+    addBtn.onclick = function () {
+        let text = input.value;
+        if (text === "") {
+            Swal.fire({
+                icon: "error",
+                title: "Oops...",
+                text: "Something went wrong!",
+                footer: '<a href="#">Why do I have this issue?</a>'
+            });
+            return;
+        }
+        Swal.fire({
+            title: "Done!",
+            icon: "success",
+            draggable: true
+        });
+
+        // EDIT MODE
+        if (isEdit) {
+            editLi.querySelector("span").innerText = text;
+            addBtn.innerText = "Add";
+            isEdit = false;
+            editLi = null;
+        }
+        // ADD MODE
+        else {
+            let li = document.createElement("li");
+            let span = document.createElement("span");
+            span.innerText = text;
+            // DONE BUTTON
+            let doneBtn = document.createElement("button");
+            doneBtn.innerText = "✔️";
+            doneBtn.onclick = function () {
+                span.classList.toggle("done");
+            };
+            // EDIT BUTTON
+            let editBtn = document.createElement("button");
+            editBtn.innerText = "✏️";
+            editBtn.onclick = function () {
+                Swal.fire({
+                    title: "Do you want to save the changes?",
+                    showDenyButton: true,
+                    showCancelButton: true,
+                    confirmButtonText: "Save",
+                    denyButtonText: `Don't save`
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        //EDIT CODE
+                        input.value = span.innerText;
+                        addBtn.innerText = "Edit";
+                        isEdit = true;
+                        editLi = li;
+                        Swal.fire("Saved!", "", "success");
+                    } else if (result.isDenied) {
+                        Swal.fire("Changes are not saved", "", "info");
+                    }
+                });
+
+            };
+            editBtn.onclick = function () {
+                let pureText = span.innerText.replace(/^\d+\.\s/, "");
+                input.value = pureText;
+                addBtn.innerText = "Edit";
+                isEdit = true;
+                editLi = li;
+            };
+            // DELETE BUTTON
+            let deleteBtn = document.createElement("button");
+            deleteBtn.innerText = "❌";
+            deleteBtn.onclick = function () {
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "You won't be able to revert this!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#3085d6",
+                    cancelButtonColor: "#d33",
+                    confirmButtonText: "Yes, delete it!"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        Swal.fire({
+                            title: "Deleted!",
+                            text: "Your file has been deleted.",
+                            icon: "success"
+                        });
+                        //delete code
+                        list.removeChild(li);
+                        updateNumber();
+                    }
+                });
+                // if deleting the item being edited
+                if (isEdit && editLi === li) {
+                    isEdit = false;
+                    editLi = null;
+                    addBtn.innerText = "Add";
+                    input.value = "";
+                }
+
+                list.removeChild(li);
+                updateNumber();
+            };
+
+            li.appendChild(span);
+            li.appendChild(doneBtn);
+            li.appendChild(editBtn);
+            li.appendChild(deleteBtn);
+            list.appendChild(li);
+        }
+        input.value = "";
+        updateNumber();
+    };
+    // NUMBERING TASKS
+    function updateNumber() {
+        let items = list.children;
+        for (let i = 0; i < items.length; i++) {
+            let span = items[i].querySelector("span");
+            span.innerText = (i + 1) + ". " + span.innerText.replace(/^\d+\.\s/, "");
+        }
+    }
+</script>
+
+</html>
